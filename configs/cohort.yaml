@@ -1,0 +1,29 @@
+# Cohort inclusion / exclusion rules and split configuration.
+
+inclusion:
+  min_age: 18
+
+sensitivity:
+  min_age_alt: 40
+
+exclusion:
+  drop_missing_outcome: true
+  drop_pregnancy: true            # NHANES only
+
+primary_prevention:
+  drop_prior_mi: true
+  drop_prior_chd: true
+
+splits:
+  test_size: 0.2
+  cv_folds: 5
+  stratify_by: stroke
+  random_seed: 2026
+
+temporal_sensitivity:
+  train_cycles: [2021, 2022]
+  test_cycles: [2023]
+
+external_validation:
+  train_source: brfss
+  test_source: nhanes

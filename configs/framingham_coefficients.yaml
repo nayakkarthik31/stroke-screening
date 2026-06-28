@@ -1,0 +1,66 @@
+# Framingham Stroke Risk Profile — coefficient store.
+#
+# !!! UNVERIFIED PLACEHOLDER VALUES !!!
+#
+# The values below are literature-informed approximations only. They have NOT
+# been verified against the source publications:
+#   - Wolf PA et al. Stroke 1991;22(3):312-318 (original FSRP)
+#   - Dufouil C et al. Circulation 2017;135(12):1145-1159 (Revised FSRP)
+#
+# Both source papers are behind paywalls; we could not obtain the precise
+# point-table values from public sources during Phase 4.
+#
+# These placeholders preserve the algorithmic structure (sex-specific Cox PH
+# with the canonical predictor set) and the rank-order of effect sizes that
+# is well-documented in the literature, but THE EXACT NUMERICAL VALUES BELOW
+# MUST NOT BE TREATED AS VERIFIED FRAMINGHAM COEFFICIENTS.
+#
+# To verify, replace the values below with the Wolf 1991 Table 1 (men and
+# women point tables) AND/OR the Dufouil 2017 supplementary beta coefficients,
+# then rerun `tests/test_framingham.py` — the worked-example test (currently
+# xfail) should pass to within ≤ 0.5 pp.
+#
+# When verifying:
+#   - Set `verified: true` in the relevant `versions:` block
+#   - Add the source citation (Wolf 1991 Table N / Dufouil 2017 Supplement Table N)
+#   - Run `stroke evaluate` to regenerate the baseline metrics CSV
+
+versions:
+  wolf_1991:
+    verified: false
+    citation: "Wolf PA, D'Agostino RB, Belanger AJ, Kannel WB. Probability of stroke: a risk profile from the Framingham Study. Stroke. 1991;22(3):312-318."
+    notes: "Original point-table FSRP. Replace placeholder beta values with verified table-derived betas before claiming Phase 4 done."
+  dufouil_2017:
+    verified: false
+    citation: "Dufouil C, Beiser A, McLure LA, et al. Revised Framingham Stroke Risk Profile to reflect temporal trends. Circulation. 2017;135(12):1145-1159."
+    notes: "Recalibrated continuous-coefficient Cox model. Preferred primary baseline per pre_analysis_plan.md §12."
+
+# Sex-specific Cox PH coefficients (linear predictor = sum of beta * X).
+# Probability(stroke within 10 years) = 1 - S0(10) ** exp(linear_predictor)
+# where S0(10) is the sex-specific 10-year baseline survival.
+
+male:
+  baseline_survival_10y: 0.93   # PLACEHOLDER
+  intercept_shift: 0.0          # PLACEHOLDER (centering applied externally if needed)
+  coefficients:
+    age_years:             0.075   # PLACEHOLDER ~ HR per year ≈ 1.08
+    sbp_per_10mmhg:        0.110   # PLACEHOLDER ~ HR per 10 mmHg ≈ 1.12
+    antihypertensive:      0.450   # PLACEHOLDER ~ HR ≈ 1.57
+    smoking_current:       0.500   # PLACEHOLDER ~ HR ≈ 1.65
+    diabetes:              0.550   # PLACEHOLDER ~ HR ≈ 1.73
+    prior_cvd:             0.900   # PLACEHOLDER ~ HR ≈ 2.46
+    atrial_fibrillation:   1.400   # PLACEHOLDER ~ HR ≈ 4.06
+    lvh_ecg:               0.800   # PLACEHOLDER ~ HR ≈ 2.23
+
+female:
+  baseline_survival_10y: 0.95   # PLACEHOLDER
+  intercept_shift: 0.0
+  coefficients:
+    age_years:             0.080   # PLACEHOLDER
+    sbp_per_10mmhg:        0.130   # PLACEHOLDER
+    antihypertensive:      0.400   # PLACEHOLDER
+    smoking_current:       0.550   # PLACEHOLDER
+    diabetes:              0.700   # PLACEHOLDER  women: higher diabetes effect per literature
+    prior_cvd:             1.000   # PLACEHOLDER
+    atrial_fibrillation:   1.500   # PLACEHOLDER
+    lvh_ecg:               0.850   # PLACEHOLDER

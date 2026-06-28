@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>simplified_score_card_capped</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<h1 id="low-cost-stroke-screening-score-card">Low-Cost Stroke Screening
+Score Card</h1>
+<p><strong>A simplified integer-point screening score derived from the
+lowcost logistic-regression model using Sullivan-style
+rounding.</strong></p>
+<p><em>Pre-registered acceptance bar:</em> ≤ 0.03 ROC-AUC drop versus
+the full model. ## Performance | Metric | Value | |—|—| | ROC-AUC
+(integer score) | 0.745 | | ROC-AUC (full LR) | 0.784 | | AUC drop |
+0.0385 | | Passes ≤ 0.03 bar | <strong>False</strong> | | n (test) |
+235,571 | | Score range | -4 to 17 |</p>
+<h2 id="points-by-risk-factor">Points by Risk Factor</h2>
+<p>Sum the points for every box that applies. The total is the screening
+score.</p>
+<table>
+<thead>
+<tr>
+<th>Risk factor</th>
+<th style="text-align: right;">Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>age_80+</td>
+<td style="text-align: right;">+10</td>
+</tr>
+<tr>
+<td>age_70-79</td>
+<td style="text-align: right;">+8</td>
+</tr>
+<tr>
+<td>age_60-69</td>
+<td style="text-align: right;">+7</td>
+</tr>
+<tr>
+<td>age_50-59</td>
+<td style="text-align: right;">+6</td>
+</tr>
+<tr>
+<td>age_40-49</td>
+<td style="text-align: right;">+3</td>
+</tr>
+<tr>
+<td>smoking_current</td>
+<td style="text-align: right;">+3</td>
+</tr>
+<tr>
+<td>hypertension</td>
+<td style="text-align: right;">+2</td>
+</tr>
+<tr>
+<td>diabetes</td>
+<td style="text-align: right;">+2</td>
+</tr>
+<tr>
+<td>smoking_former</td>
+<td style="text-align: right;">+1</td>
+</tr>
+<tr>
+<td>bmi_25-29.9</td>
+<td style="text-align: right;">+0</td>
+</tr>
+<tr>
+<td>bmi_30-34.9</td>
+<td style="text-align: right;">+0</td>
+</tr>
+<tr>
+<td>bmi_35+</td>
+<td style="text-align: right;">+0</td>
+</tr>
+<tr>
+<td>sex_male</td>
+<td style="text-align: right;">+0</td>
+</tr>
+<tr>
+<td>heavy_drink</td>
+<td style="text-align: right;">-2</td>
+</tr>
+<tr>
+<td>phys_activity</td>
+<td style="text-align: right;">-2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-to-use">How to use</h2>
+<ol type="1">
+<li>Compute the score on a new patient by summing every applicable
+row.</li>
+<li>Higher score = higher predicted stroke risk.</li>
+<li>This card is for <strong>research / screening support only</strong>
+and is not a clinical decision tool. Validation against the verified
+Framingham coefficients is pending (see decision_log.md D18).</li>
+</ol>
+</body>
+</html>

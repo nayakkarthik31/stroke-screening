@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Supervisor Review — Week 2: Data Cleaning</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Supervisor Review — Week 2: Data Cleaning</h1>
+</header>
+<h1
+id="supervisor-review-week-2-data-acquisition-cleaning-and-cohort-construction">Supervisor
+Review — Week 2: Data Acquisition, Cleaning, and Cohort
+Construction</h1>
+<p><strong>Project.</strong> Low-Cost Screening Models for Early
+Identification of Stroke Risk Using Public Health Datasets.</p>
+<p><strong>Scope of this review.</strong> Phases 1–3 of the
+implementation plan only: raw-data acquisition, cross-survey
+harmonisation, eligibility filtering, and the train/test split.
+<strong>No machine-learning content is included in this packet.</strong>
+Modelling, evaluation, interpretation, and the manuscript draft are
+deliberately deferred to subsequent weekly reviews.</p>
+<p><strong>Status.</strong> All three phases are complete and tested.
+Cleaned data, scripts, configuration, and provenance artifacts are ready
+for review.</p>
+<hr />
+<h2 id="pipeline-overview">1. Pipeline overview</h2>
+<p>The cleaning pipeline runs in three stages, each invoked from the
+project CLI:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Stage</th>
+<th>CLI command</th>
+<th>Input</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Download</td>
+<td><code>stroke download</code></td>
+<td>CDC URLs (BRFSS LLCP zip archives; NHANES cycle L XPT files)</td>
+<td><code>data/raw/*.XPT</code> +
+<code>data/raw/MANIFEST.json</code></td>
+</tr>
+<tr>
+<td>2. Ingest + harmonise</td>
+<td><code>stroke ingest</code></td>
+<td><code>data/raw/*.XPT</code></td>
+<td><code>data/interim/brfss.parquet</code>,
+<code>data/interim/nhanes.parquet</code></td>
+</tr>
+<tr>
+<td>3. Cohort + split</td>
+<td><code>stroke cohort</code></td>
+<td><code>data/interim/*.parquet</code></td>
+<td><code>data/processed/train.parquet</code>,
+<code>test.parquet</code>, <code>external_nhanes.parquet</code>,
+<code>splits.json</code></td>
+</tr>
+</tbody>
+</table>
+<p>Each stage is idempotent. Re-running with unchanged inputs produces
+byte-identical outputs (verified for the split via stored hashes in
+<code>splits.json</code>).</p>
+<hr />
+<h2 id="files-to-review-data-cleaning-subset-only">2. Files to review
+(data-cleaning subset only)</h2>
+<h3 id="source-code">Source code</h3>
+<pre><code>src/stroke/data/
+├── download.py        Downloader with SHA-256 manifest, cache, and HTTP-ETag capture
+├── ingest_brfss.py    BRFSS XPT → harmonised parquet
+├── ingest_nhanes.py   NHANES XPT → harmonised parquet
+├── harmonize.py       Cross-survey variable mapping, recoding, sentinel-value handling
+└── cohort.py          Eligibility filters, CONSORT counts, deterministic 80/20 stratified split</code></pre>
+<p><code>src/stroke/cli.py</code> exposes the <code>download</code>,
+<code>ingest</code>, and <code>cohort</code> subcommands; the remaining
+subcommands (<code>train</code>, <code>evaluate</code>,
+<code>report</code>) are out of scope for this week.</p>
+<h3 id="configuration">Configuration</h3>
+<pre><code>configs/
+├── variables.yaml     Cross-survey rename map and per-variable recoding rules (24 variables across two tiers)
+└── cohort.yaml        Eligibility filters, split parameters, temporal sensitivity windows</code></pre>
+<p><code>variables.yaml</code> is the single source of truth for
+harmonisation — adding a new survey requires only a new column in this
+file. <code>cohort.yaml</code> carries the seed (<code>2026</code>),
+test fraction (<code>0.20</code>), and
+<code>stratify_by: stroke</code>.</p>
+<h3 id="notebooks">Notebooks</h3>
+<pre><code>notebooks/
+├── 01_eda.py          Post-cleaning EDA: prevalence, missingness heatmap, univariate odds ratios
+└── 05_xpt_to_csv.py   XPT → CSV converter so raw files can be opened without SAS</code></pre>
+<h3 id="tests-guarding-the-cleaning-pipeline">Tests guarding the
+cleaning pipeline</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>Tests</th>
+<th>Guards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tests/test_download.py</code></td>
+<td>7</td>
+<td>Manifest stability, cache idempotency, magic-byte check</td>
+</tr>
+<tr>
+<td><code>tests/test_configs.py</code></td>
+<td>8</td>
+<td>YAML schema validity, value-range checks</td>
+</tr>
+<tr>
+<td><code>tests/test_cohort.py</code></td>
+<td>8</td>
+<td>Eligibility filter logic, stratification, split determinism</td>
+</tr>
+<tr>
+<td><code>tests/test_leakage.py</code></td>
+<td>2</td>
+<td>Zero-row overlap between train and test</td>
+</tr>
+</tbody>
+</table>
+<p>All 25 tests pass under <code>make test</code>.</p>
+<h3 id="provenance">Provenance</h3>
+<pre><code>data/raw/MANIFEST.json</code></pre>
+<p>Records, for every downloaded file: ISO 8601 download timestamp, CDC
+URL, byte count, SHA-256 digest, and HTTP ETag header.</p>
+<hr />
+<h2 id="cleaned-data-artifacts">3. Cleaned data artifacts</h2>
+<p>BRFSS-derived files carry 20 columns; NHANES-derived files carry 25
+(the BRFSS 20 plus <code>pregnancy</code> and four lab variables that do
+not exist in BRFSS).</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th style="text-align: right;">Rows</th>
+<th style="text-align: right;">Cols</th>
+<th style="text-align: right;">Size</th>
+<th style="text-align: right;">Stroke prevalence</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/interim/brfss.parquet</code></td>
+<td style="text-align: right;">3,317,148</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">19 MB</td>
+<td style="text-align: right;">n/a (pre-filter)</td>
+<td>Harmonised BRFSS 2021–2023 combined</td>
+</tr>
+<tr>
+<td><code>data/interim/nhanes.parquet</code></td>
+<td style="text-align: right;">11,933</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">207 KB</td>
+<td style="text-align: right;">n/a (pre-filter)</td>
+<td>Harmonised NHANES cycle L</td>
+</tr>
+<tr>
+<td><code>data/processed/train.parquet</code></td>
+<td style="text-align: right;">942,284</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">16 MB</td>
+<td style="text-align: right;">3.0252 %</td>
+<td>Development split (BRFSS)</td>
+</tr>
+<tr>
+<td><code>data/processed/test.parquet</code></td>
+<td style="text-align: right;">235,571</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">4.2 MB</td>
+<td style="text-align: right;">3.0254 %</td>
+<td>Held-out internal test (BRFSS)</td>
+</tr>
+<tr>
+<td><code>data/processed/external_nhanes.parquet</code></td>
+<td style="text-align: right;">7,191</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">135 KB</td>
+<td style="text-align: right;">3.713 %</td>
+<td>External validation cohort (NHANES)</td>
+</tr>
+</tbody>
+</table>
+<p>Train and test prevalences are preserved to four decimal places,
+confirming stratification.</p>
+<h3 id="schema">Schema</h3>
+<p><strong>Shared 20 columns (present in all five files):</strong>
+<code>stroke</code>, <code>age</code>, <code>sex</code>,
+<code>race</code>, <code>bmi</code>, <code>hypertension</code>,
+<code>diabetes</code>, <code>smoking</code>, <code>heavy_drink</code>,
+<code>phys_activity</code>, <code>education</code>, <code>income</code>,
+<code>gen_health</code>, <code>prior_chd</code>, <code>prior_mi</code>,
+<code>survey_weight</code>, <code>survey_psu</code>,
+<code>survey_stratum</code>, <code>source</code>,
+<code>cycle</code>.</p>
+<p><strong>Additional 5 columns in NHANES files only:</strong>
+<code>pregnancy</code> (used as an exclusion criterion),
+<code>total_cholesterol</code>, <code>hdl_cholesterol</code>,
+<code>hba1c</code>, <code>creatinine</code>. BRFSS lacks these
+variables; they support the lab-tier model in later phases.</p>
+<h3 id="known-missingness-patterns-pre-filter-brfss">Known missingness
+patterns (pre-filter, BRFSS)</h3>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>Variable</th>
+<th style="text-align: right;">Missing %</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>heavy_drink</code></td>
+<td style="text-align: right;">69.4 %</td>
+<td>BRFSS skip-pattern (only asked of certain respondents)</td>
+</tr>
+<tr>
+<td><code>income</code></td>
+<td style="text-align: right;">45.8 %</td>
+<td>Standard BRFSS non-response on income</td>
+</tr>
+<tr>
+<td><code>race</code></td>
+<td style="text-align: right;">35.4 %</td>
+<td>High refusal rate on combined race variable</td>
+</tr>
+<tr>
+<td><code>age</code></td>
+<td style="text-align: right;">2.0 %</td>
+<td>“Don’t know / refused” codes mapped to NaN</td>
+</tr>
+<tr>
+<td>All other core predictors</td>
+<td style="text-align: right;">&lt; 11 %</td>
+<td>Within expected BRFSS bounds</td>
+</tr>
+</tbody>
+</table>
+<h3 id="known-missingness-patterns-pre-filter-nhanes-cycle-l">Known
+missingness patterns (pre-filter, NHANES cycle L)</h3>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>Variable</th>
+<th style="text-align: right;">Missing %</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gen_health</code></td>
+<td style="text-align: right;">100 %</td>
+<td><code>HUQ_L</code> file absent in cycle L public release (see
+D10)</td>
+</tr>
+<tr>
+<td><code>phys_activity</code></td>
+<td style="text-align: right;">100 %</td>
+<td>Variable absent in cycle L release</td>
+</tr>
+<tr>
+<td><code>stroke</code></td>
+<td style="text-align: right;">34.8 %</td>
+<td>Question skipped for younger respondents (NHANES skip pattern)</td>
+</tr>
+<tr>
+<td><code>heavy_drink</code></td>
+<td style="text-align: right;">59.0 %</td>
+<td>Standard NHANES skip pattern</td>
+</tr>
+<tr>
+<td>Lab variables</td>
+<td style="text-align: right;">42–47 %</td>
+<td>NHANES MEC sub-sample only receives lab draws</td>
+</tr>
+</tbody>
+</table>
+<p>These missingness patterns drive the imputation strategy in later
+phases.</p>
+<hr />
+<h2 id="key-decisions-and-learnings-d1d17">4. Key decisions and
+learnings (D1–D17)</h2>
+<p>The full decision log is at <code>reports/decision_log.md</code>. The
+seventeen entries below cover only the cleaning phases.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decision / finding</th>
+<th>One-line gist</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>NHANES pre-pandemic URL pattern broken</td>
+<td>CDC URL template for cycle P returns “Page Not Found” at HTTP 200;
+cycle L only was used; deferred as carry-forward</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>BRFSS gestational and pre-diabetes coded as NaN</td>
+<td>Avoids inflating diabetes–stroke association; sensitivity rerun
+pencilled in</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>BRFSS <code>_AGEG5YR</code> mapped to bin midpoints</td>
+<td>Standard convention; “don’t know” → NaN</td>
+</tr>
+<tr>
+<td>D4</td>
+<td><code>_RFHYPE6</code> and <code>_RFDRHV7</code> inverted-coding
+fix</td>
+<td>Native coding has 2 = yes; recoded to 1 = yes; OR sanity check
+passed</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>BRFSS smoking three-level collapse</td>
+<td>Daily + some-day → “current”; aligns BRFSS with NHANES schema</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>NHANES smoking reconstructed from
+<code>SMQ020</code>+<code>SMQ040</code></td>
+<td>Two-variable logic produces the same three-level schema</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>Survey weights: <code>_LLCPWT</code> (BRFSS), <code>WTMEC2YR</code>
+(NHANES)</td>
+<td>CDC-standard primary weights for each survey</td>
+</tr>
+<tr>
+<td>D8</td>
+<td>NHANES age-standardised prevalence 2.57 %</td>
+<td>Within tolerance of published ≈ 2.7–3.0 %; no adjustment
+applied</td>
+</tr>
+<tr>
+<td>D9</td>
+<td>BRFSS 2021–2023 combined weighted prevalence 3.42 %</td>
+<td>Within ± 0.2 pp of CDC published figures — Phase 2 acceptance gate
+passed</td>
+</tr>
+<tr>
+<td>D10</td>
+<td>NHANES <code>HUQ010</code> (general health) absent in cycle L</td>
+<td><code>gen_health</code> set to NaN for all NHANES rows; no fix
+possible until CDC releases the file</td>
+</tr>
+<tr>
+<td>D11</td>
+<td>Cycle indicator column added</td>
+<td>BRFSS: year (2021/2022/2023); NHANES: “L” — supports temporal
+sensitivity</td>
+</tr>
+<tr>
+<td>D12</td>
+<td>All 21 univariate odds ratios directionally correct</td>
+<td>Age 3.84, hypertension 4.13, diabetes 3.19, current smoking 2.09 —
+data passes external sanity check</td>
+</tr>
+<tr>
+<td>D13</td>
+<td>26,465 BRFSS respondents with unknown age dropped</td>
+<td>Code 14 (“don’t know”) → NaN, removed at the age ≥ 18 filter</td>
+</tr>
+<tr>
+<td>D14</td>
+<td>Primary-prevention exclusions remove 8.5 % of BRFSS</td>
+<td>Prior MI (69,841) + prior CHD (39,166); prevalence drops from 3.42 %
+to 3.03 %</td>
+</tr>
+<tr>
+<td>D15</td>
+<td>Final cohort 942,284 train / 235,571 test</td>
+<td>80/20 stratified split, seed 2026, four-decimal prevalence
+preservation, hashes recorded</td>
+</tr>
+<tr>
+<td>D16</td>
+<td>Row-level random split, not PSU-cluster split</td>
+<td>Deliberate trade-off — prediction-task framing over
+population-inference framing</td>
+</tr>
+<tr>
+<td>D17</td>
+<td>Survey weights carried in splits but not used for model
+selection</td>
+<td>Design effect breaks once respondents are split across folds;
+unweighted ROC-AUC is the primary metric</td>
+</tr>
+</tbody>
+</table>
+<p>Items <strong>D7, D14, D16,</strong> and <strong>D17</strong> are the
+most likely supervisor pushback points — each represents a deliberate
+methodological trade-off rather than a default choice.</p>
+<hr />
+<h2 id="open-carry-forwards-from-the-cleaning-phases">5. Open
+carry-forwards from the cleaning phases</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Item</th>
+<th>Severity</th>
+<th>Resolution path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NHANES pre-pandemic URL pattern wrong (D1)</td>
+<td>Low — does not block primary submission</td>
+<td>Per-file URL verification on the CDC NHANES file index page</td>
+</tr>
+<tr>
+<td><code>HUQ_L</code> (NHANES general health) absent (D10)</td>
+<td>Low — single missing predictor</td>
+<td>No action possible until CDC releases the file</td>
+</tr>
+<tr>
+<td>NHANES cycle L low n (7,191 after filtering)</td>
+<td>Medium — limits external-validation power</td>
+<td>Acknowledged in the manuscript Limitations section</td>
+</tr>
+<tr>
+<td>GitHub repository not yet created</td>
+<td>Medium — needed for the eventual <code>[repository URL]</code>
+placeholder</td>
+<td>One push command once supervisor approves public release</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="questions-for-the-supervisor">6. Questions for the
+supervisor</h2>
+<ol type="1">
+<li><strong>Survey weights (D7, D17).</strong> Do you agree with
+carrying <code>_LLCPWT</code> / <code>WTMEC2YR</code> through the splits
+but not using them for model selection? The alternative is weighted
+training with survey-design-corrected cross-validation, which materially
+complicates the pipeline.</li>
+<li><strong>Primary-prevention exclusion (D14).</strong> Removing
+prior-MI and prior-CHD respondents drops 8.5 % of BRFSS and lowers crude
+prevalence from 3.42 % to 3.03 %. Are you comfortable with this
+exclusion, or would you prefer a sensitivity analysis that retains
+them?</li>
+<li><strong>Split granularity (D16).</strong> Row-level split breaks PSU
+clustering. Is the prediction-task framing acceptable, or do you want a
+clustered split as a sensitivity?</li>
+<li><strong>Cycle L only for NHANES.</strong> Should we attempt to
+recover pre-pandemic cycles despite the broken URL pattern (Phase-1
+carry-forward), or accept the reduced external-validation n?</li>
+<li><strong>Outcome ascertainment (PROBAST Domain 3).</strong> Both
+surveys rely on self-reported “ever told by a doctor.” This is the
+single largest methodological limitation. Do you want a sensitivity
+restricting to respondents with confirmatory variables (BRFSS does not
+have these; NHANES has only <code>MCQ160F</code> itself)?</li>
+<li><strong>Public release of the cleaned parquets.</strong> Are you
+content with us publishing the harmonised parquets to the GitHub
+repository alongside the code, given that they are derived entirely from
+public CDC files?</li>
+</ol>
+<hr />
+<h2 id="what-is-explicitly-out-of-scope-this-week">7. What is explicitly
+out of scope this week</h2>
+<p>To keep the review focused on cleaning, the following are excluded
+from this packet and will be reviewed in later weeks:</p>
+<ul>
+<li>Source: <code>src/stroke/models/</code>,
+<code>src/stroke/features/</code>, <code>src/stroke/evaluation/</code>,
+<code>src/stroke/interpret/</code></li>
+<li>Configuration: <code>features_lowcost.yaml</code>,
+<code>features_labs.yaml</code>, <code>models.yaml</code>,
+<code>framingham_coefficients.yaml</code></li>
+<li>Notebooks: <code>02_framingham_baseline.py</code>,
+<code>03_sweep_summary.py</code>, <code>04_phase7_table.py</code></li>
+<li>Tests: <code>test_pipeline.py</code>, <code>test_trees.py</code>,
+<code>test_train.py</code>, <code>test_metrics.py</code>,
+<code>test_subgroup.py</code>, <code>test_external_eval.py</code>,
+<code>test_framingham.py</code>,
+<code>test_simplified_score.py</code></li>
+<li>Reports: <code>manuscript/</code>, <code>tables/</code>,
+<code>simplified_score_card*</code>,
+<code>tripod_ai_checklist.md</code>, decision-log entries D18
+onwards</li>
+<li>All <code>mlruns/</code> content</li>
+</ul>
+<hr />
+<h2 id="appendix-reproducing-the-cleaning-pipeline">8. Appendix —
+reproducing the cleaning pipeline</h2>
+<p>From a fresh clone of the repository:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># One-time environment setup</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> venv /tmp/stroke-venv</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">/tmp/stroke-venv/bin/pip</span> install <span class="at">-e</span> .</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Pipeline</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="va">PYTHONPATH</span><span class="op">=</span>src <span class="ex">/tmp/stroke-venv/bin/python</span> <span class="at">-m</span> stroke.cli download</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="va">PYTHONPATH</span><span class="op">=</span>src <span class="ex">/tmp/stroke-venv/bin/python</span> <span class="at">-m</span> stroke.cli ingest</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="va">PYTHONPATH</span><span class="op">=</span>src <span class="ex">/tmp/stroke-venv/bin/python</span> <span class="at">-m</span> stroke.cli cohort</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Or, equivalently</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> download</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> ingest</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> cohort</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test</span></code></pre></div>
+<p>The full sequence runs in under fifteen minutes on a modern laptop,
+network speed permitting. Outputs are byte-identical across machines
+(verified via the hashes recorded in
+<code>data/processed/splits.json</code>).</p>
+<hr />
+<h2 id="accompanying-preview-material">9. Accompanying preview
+material</h2>
+<p>Alongside this document, the following are provided so the harmonised
+data can be inspected without a Python or parquet stack:</p>
+<ul>
+<li><code>data/processed/previews/*_preview.csv</code> — first 1,000
+rows of each parquet, openable in Excel</li>
+<li><code>data/processed/previews/schema.csv</code> — per-column dtype,
+missing-rate, and unique-count summary across all five parquets</li>
+<li><code>data/processed/previews/variable_dictionary.csv</code> —
+canonical variable name, BRFSS source column, NHANES source column,
+type, missing codes</li>
+</ul>
+<p>These are produced by <code>notebooks/06_share_previews.py</code> and
+can be regenerated on demand.</p>
+</body>
+</html>

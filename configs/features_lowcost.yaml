@@ -1,0 +1,17 @@
+# Low-cost feature tier: only variables that can be collected without lab work.
+
+name: lowcost
+target: stroke
+features:
+  - age
+  - sex
+  - race
+  - bmi
+  - hypertension
+  - diabetes
+  - smoking
+  - heavy_drink
+  - phys_activity
+  - education
+  - income
+  - gen_health

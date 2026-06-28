@@ -1,0 +1,10 @@
+# Lab-augmented feature tier: low-cost variables plus lab measurements (NHANES only).
+
+name: labs
+target: stroke
+extends: lowcost
+additional_features:
+  - total_cholesterol
+  - hdl_cholesterol
+  - hba1c
+  - creatinine

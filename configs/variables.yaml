@@ -1,0 +1,141 @@
+# Canonical variable mapping for BRFSS and NHANES.
+# Each entry: canonical_name -> { source columns, type, optional encoding/transforms }.
+
+stroke:
+  brfss: CVDSTRK3
+  nhanes: MCQ160F
+  type: binary
+  encoding:
+    1: 1          # yes
+    2: 0          # no
+    7: null       # don't know
+    9: null       # refused
+
+age:
+  brfss: _AGEG5YR
+  nhanes: RIDAGEYR
+  type: numeric
+  brfss_midpoint:
+    1: 21         # 18-24
+    2: 27         # 25-29
+    3: 32
+    4: 37
+    5: 42
+    6: 47
+    7: 52
+    8: 57
+    9: 62
+    10: 67
+    11: 72
+    12: 77
+    13: 82        # 80+
+    14: null      # don't know / refused / missing
+
+sex:
+  brfss: SEXVAR
+  nhanes: RIAGENDR
+  type: categorical
+  encoding:
+    1: male
+    2: female
+
+race:
+  brfss: _RACE
+  nhanes: RIDRETH3
+  type: categorical
+
+bmi:
+  brfss: _BMI5
+  nhanes: BMXBMI
+  type: numeric
+  brfss_transform: divide_by_100
+
+hypertension:
+  brfss: _RFHYPE6
+  nhanes: BPQ020
+  type: binary
+
+diabetes:
+  brfss: DIABETE4
+  nhanes: DIQ010
+  type: binary
+
+smoking:
+  brfss: _SMOKER3
+  nhanes: SMQ020
+  type: categorical
+  levels: [never, former, current]
+
+heavy_drink:
+  brfss: _RFDRHV7
+  nhanes: ALQ151
+  type: binary
+
+phys_activity:
+  brfss: EXERANY2
+  nhanes: PAQ650
+  type: binary
+
+education:
+  brfss: EDUCA
+  nhanes: DMDEDUC2
+  type: ordinal
+
+income:
+  brfss: INCOME3
+  nhanes: INDFMPIR
+  type: ordinal
+
+gen_health:
+  brfss: GENHLTH
+  nhanes: HUQ010
+  type: ordinal
+
+prior_chd:
+  brfss: CVDCRHD4
+  nhanes: MCQ160C
+  type: binary
+
+prior_mi:
+  brfss: CVDINFR4
+  nhanes: MCQ160E
+  type: binary
+
+# Pregnancy status (NHANES only; female respondents 20-44).
+# Used as an exclusion criterion per pre_analysis_plan.md §6.
+pregnancy:
+  nhanes: RIDEXPRG
+  type: binary
+
+# Lab-tier variables (NHANES only).
+total_cholesterol:
+  nhanes: LBXTC
+  type: numeric
+
+hdl_cholesterol:
+  nhanes: LBDHDD
+  type: numeric
+
+hba1c:
+  nhanes: LBXGH
+  type: numeric
+
+creatinine:
+  nhanes: LBXSCR
+  type: numeric
+
+# Survey design variables (preserved verbatim).
+survey_design:
+  brfss:
+    weight: _LLCPWT
+    psu: _PSU
+    stratum: _STSTR
+  nhanes:
+    weight: WTMEC2YR
+    psu: SDMVPSU
+    stratum: SDMVSTRA
+
+# Don't-know / refused codes converted to NaN before encoding.
+missing_codes:
+  brfss: [7, 9, 77, 99]
+  nhanes: [7, 9, 77, 99]
